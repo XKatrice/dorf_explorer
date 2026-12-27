@@ -15,7 +15,8 @@ test('Sakura scores completed tasks, longest routes, flags, and unlocked bonuses
     const { scoreGame } = await import('../js/sakura-rules.js');
     const entries = { cherry: 4, rice: 9, village: 4, road: 14, river: 5, greenFlag: 5, longRoad: 8, longRiver: 5 };
     assert.equal(scoreGame(entries, false), 54);
-    assert.equal(scoreGame({ ...entries, blossoms: 34, double: 2, wraparoundBonus: 1, temples: 2 }, false), 82);
+    assert.equal(scoreGame({ ...entries, blossoms: 34, double: 2, wraparoundBonus: 1, temples: 2 }, false), 72);
+    assert.equal(scoreGame({ temples: 18 }, false), 18);
     assert.equal(scoreGame({ ...entries, blossoms: 55 }, true), 104);
 });
 

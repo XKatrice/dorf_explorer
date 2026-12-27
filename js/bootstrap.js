@@ -30,6 +30,6 @@ function showAppLoadError(error) {
 }
 
 const app = document.body.classList.contains("sakura-edition")
-    ? import("./sakura.js?v=9a57946151f7")
-    : import("./app.js?v=9a57946151f7");
+    ? import("./sakura.js?v=a9d86285dc93")
+    : import("./app.js?v=a9d86285dc93");
 app.catch(showAppLoadError);

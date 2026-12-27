@@ -1,7 +1,7 @@
-import { readGames, writeStoredJSON, storageFailure } from "./data-store.js?v=9a57946151f7";
-import { CAMPAIGN_KEY, readCampaignState, addManualAchievement, updateManualAchievement } from "./campaign-model.js?v=9a57946151f7";
-import { ensureCampaignStarted, assertCampaignEditable } from "./campaign-files.js?v=9a57946151f7";
-import { readScoreInput } from "./validation.js?v=9a57946151f7";
+import { readGames, writeStoredJSON, storageFailure } from "./data-store.js?v=a9d86285dc93";
+import { CAMPAIGN_KEY, readCampaignState, addManualAchievement, updateManualAchievement } from "./campaign-model.js?v=a9d86285dc93";
+import { ensureCampaignStarted, assertCampaignEditable } from "./campaign-files.js?v=a9d86285dc93";
+import { readScoreInput } from "./validation.js?v=a9d86285dc93";
 
 export function initialiseManualAchievements() {
     const root = document.getElementById("manual-achievements");

@@ -307,6 +307,38 @@ async function main() {
         await wait("document.getElementById('sakura-save')?.disabled === false");
         assert.equal(await evaluate("document.querySelector('#sakura-wraparound').closest('.score-item').hidden"), true);
         assert.equal(await evaluate("document.querySelector('#sakura-temples').closest('.score-item').hidden"), true);
+        for (const width of [1440, 390]) {
+            await send('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: width === 390 });
+            assert(await evaluate(`(() => {
+                const card = document.querySelector('#sakura-temples').closest('.score-item');
+                const section = card.closest('section');
+                const hidden = section.hidden;
+                section.hidden = card.hidden = false;
+                const bounds = card.getBoundingClientRect();
+                const fits = card.querySelector('h3').offsetWidth > 100 &&
+                    [...card.querySelectorAll('img, input, p, output')].every(item => {
+                        const rect = item.getBoundingClientRect();
+                        return rect.left >= bounds.left && rect.right <= bounds.right;
+                    });
+                card.hidden = true;
+                section.hidden = hidden;
+                return fits;
+            })()`), `Temple card fits at ${width}px`);
+        }
+        console.log('PASS: temple card layout on desktop and mobile.');
+        assert.deepEqual(await evaluate(`(() => {
+            const card = document.querySelector('#sakura-temples').closest('.score-item');
+            const inputs = [...card.querySelectorAll('.heart-entry input')];
+            const total = document.getElementById('sakura-total');
+            card.hidden = false;
+            const scores = [[1, 4, 6], [6, 6, 6], [7, 0, 0], ['', '', '']].map(values => {
+                inputs.forEach((input, i) => input.value = values[i]);
+                inputs[0].dispatchEvent(new Event('input', { bubbles: true }));
+                return total.textContent;
+            });
+            card.hidden = true;
+            return [inputs.length, ...scores];
+        })()`), [3, '11', '18', '—', '0']);
         await evaluate(`{
             const task = document.getElementById('sakura-cherry');
             task.value = 150;
@@ -351,6 +383,7 @@ async function main() {
                 const route = routes[index];
                 for (let step = 0; step < route.length; step++) {
                     const [space] = nextRouteMoves(route, campaignProgress(campaign.games, campaign.moves));
+                    if (!space) break;
                     campaign.moves.push({ space, currency: 'movement', cost: 1, gameId: game.id });
                 }
             }
@@ -366,6 +399,30 @@ async function main() {
         assert.equal(await evaluate("window.sakuraFlower.classList.contains('is-available')"), true);
         assert((await evaluate("document.getElementById('sakura-balances').textContent")).includes('3 cherry blossoms'));
         console.log('PASS: Sakura map circles and blossoms advance with their own currency, and undo restores a blossom.');
+        await evaluate(`document.getElementById('sakura-cancel').click(); location.hash = 'scorecard'`);
+        await wait("!document.getElementById('blossom-tracker').hidden");
+        await evaluate(`{
+            document.getElementById('blossom-tracker').open = true;
+            const row = document.querySelector('#blossom-sources > div');
+            row.querySelector('input').value = 'Check tile';
+            row.querySelector('input').dispatchEvent(new Event('input'));
+            row.querySelector('button:last-of-type').click();
+            row.querySelector('button:last-of-type').click();
+            row.querySelector('button').click();
+        }`);
+        assert.equal(await evaluate("document.getElementById('sakura-blossoms').value"), '1');
+        await evaluate("location.reload()");
+        await wait("document.querySelector('#blossom-sources input')?.value === 'Check tile' && !document.getElementById('sakura-save').disabled");
+        assert.equal(await evaluate("document.getElementById('sakura-blossoms').value"), '1');
+        await evaluate(`document.getElementById('sakura-longRoad').value = 5;
+            document.getElementById('sakura-score-form').requestSubmit()`);
+        await wait("!document.getElementById('campaign').hidden");
+        assert.equal(await evaluate("document.getElementById('blossom-count').value"), '0');
+        await evaluate("location.hash='history'");
+        await wait("document.querySelectorAll('#sakura-history button').length === 2");
+        await evaluate("document.querySelector('#sakura-history li:first-child button').click()");
+        await wait("!document.getElementById('scorecard').hidden");
+        assert.equal(await evaluate("document.querySelector('#blossom-sources output').value"), '1');
         if (simulateStaleAssets) console.log('PASS: the app works with deliberately stale unversioned JavaScript and CSS.');
         assert.deepEqual(errors, [], 'Browser JavaScript errors');
         console.log('No browser JavaScript exceptions. Screenshots: ' + output);

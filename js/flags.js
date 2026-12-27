@@ -1,5 +1,5 @@
-import { calculateScore } from "./scoring.js?v=9a57946151f7";
-import { readScoreInput } from "./validation.js?v=9a57946151f7";
+import { calculateScore } from "./scoring.js?v=a9d86285dc93";
+import { readScoreInput } from "./validation.js?v=a9d86285dc93";
 
 export function initialiseFlags() {
     ["forest", "grain", "village"].forEach(function (kind) {

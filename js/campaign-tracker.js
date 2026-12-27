@@ -1,10 +1,10 @@
-import { readGames, readStoredJSON, writeStoredJSON } from "./data-store.js?v=9a57946151f7";
-import { loadGameRankings } from "./rankings.js?v=9a57946151f7";
-import { ARCHIVE_KEY, ensureCampaignStarted, assertCampaignAssociation, assertCampaignEditable, buildCampaignFile, startNewCampaign, downloadCampaignFile, parseCampaignFile, importCampaignFile } from "./campaign-files.js?v=9a57946151f7";
+import { readGames, readStoredJSON, writeStoredJSON } from "./data-store.js?v=a9d86285dc93";
+import { loadGameRankings } from "./rankings.js?v=a9d86285dc93";
+import { ARCHIVE_KEY, ensureCampaignStarted, assertCampaignAssociation, assertCampaignEditable, buildCampaignFile, startNewCampaign, downloadCampaignFile, parseCampaignFile, importCampaignFile } from "./campaign-files.js?v=a9d86285dc93";
 import {
     CAMPAIGN_KEY, CAMPAIGN_NODES, CAMPAIGN_PATHS, readCampaignState,
     movementEarned, campaignProgress, campaignAchievements, spendMovement, pathLength, stepId
-} from "./campaign-model.js?v=9a57946151f7";
+} from "./campaign-model.js?v=a9d86285dc93";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const nodeById = new Map(CAMPAIGN_NODES.map(node => [node.id, node]));

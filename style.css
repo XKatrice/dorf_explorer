@@ -142,6 +142,10 @@ button:hover {
     align-content: start;
     overflow-wrap: anywhere;
 }
+#sakura-score-fields .sakura-score-card:has(> p) {
+    grid-template-areas: "icon" "title" "description" "entry" "scores" "calculation" "navigation";
+    grid-template-rows: auto auto auto auto 1fr auto auto;
+}
 #sakura-score-fields .sakura-score-card[hidden] { display: none; }
 .sakura-score-icons {
     grid-area: icon;
@@ -1018,3 +1022,14 @@ a.delete-game-button:focus-visible {
     .campaign-next { gap: 0.5rem; }
     .campaign-map { max-height: 720px; }
 }
+#blossom-tracker { margin: 1rem 0; padding: .85rem; border: 1px solid var(--border); border-radius: .75rem; }
+#blossom-tracker summary { cursor: pointer; font-weight: bold; }
+#blossom-tracker summary img { width: 2rem; vertical-align: middle; }
+#blossom-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; margin-bottom: .75rem; }
+#blossom-sources > div { display: grid; grid-template-columns: 1fr 44px auto 44px; align-items: center; gap: .5rem; padding: .6rem; background: #fff2f5; border-radius: .6rem; overflow-wrap: anywhere; }
+#blossom-sources button { padding: 0; min-height: 44px; font-size: 1.35rem; }
+#blossom-sources output { min-width: 2ch; text-align: center; }
+#blossom-sources input { grid-column: 1 / -1; min-width: 0; padding: .45rem; font: inherit; }
+#blossom-review { margin: 1rem 0; }
+#blossom-sources > div[hidden] { display: none; }
+#blossom-tracker small { display: block; margin-top: .75rem; }

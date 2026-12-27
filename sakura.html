@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Dorf Explorer · Sakura Edition</title>
-    <link rel="stylesheet" href="style.css?v=9a57946151f7">
+    <link rel="stylesheet" href="style.css?v=a9d86285dc93">
 </head>
 <body class="sakura-edition">
     <main class="sakura-main">
@@ -18,6 +18,12 @@
         <p id="sakura-status" role="status" hidden></p>
         <section id="scorecard" class="sakura-panel">
             <h2>Scorecard</h2>
+            <details id="blossom-tracker" hidden>
+                <summary><img src="assets/cherryblossom.png" alt=""> Collect cherry blossoms · <output id="blossom-count" aria-live="polite">0</output></summary>
+                <p>After each tile, check your cards. Tap + once per blossom earned. Add a reminder from each card to keep its rule handy for future games.</p>
+                <div id="blossom-sources"></div>
+                <small>Counts stay on this device until you save the game. Review them before saving.</small>
+            </details>
             <form id="sakura-score-form" novalidate>
                 <div id="sakura-score-fields"></div>
                 <h3 id="sakura-scoreboard" tabindex="-1">Scoreboard</h3>
@@ -43,6 +49,6 @@
         </section>
         <noscript><p>Enable JavaScript to score games and track your campaign.</p></noscript>
     </main>
-    <script type="module" src="js/bootstrap.js?v=9a57946151f7"></script>
+    <script type="module" src="js/bootstrap.js?v=a9d86285dc93"></script>
 </body>
 </html>

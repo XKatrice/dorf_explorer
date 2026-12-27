@@ -1,5 +1,5 @@
-import { findGameRanking } from "./rankings.js?v=9a57946151f7";
-import { readStoredJSON } from "./data-store.js?v=9a57946151f7";
+import { findGameRanking } from "./rankings.js?v=a9d86285dc93";
+import { readStoredJSON } from "./data-store.js?v=a9d86285dc93";
 
 export const CAMPAIGN_KEY = "dorfExplorerCampaign";
 const MAP_REVISION = 2;

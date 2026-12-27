@@ -1,4 +1,4 @@
-import { readScoreInput, isValidScore } from "./validation.js?v=9a57946151f7";
+import { readScoreInput, isValidScore } from "./validation.js?v=a9d86285dc93";
 
 export function calculateScore() {
 

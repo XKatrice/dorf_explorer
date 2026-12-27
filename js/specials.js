@@ -1,5 +1,5 @@
-import { calculateScore } from "./scoring.js?v=9a57946151f7";
-import { readScoreInput, isValidScore, scoreInputMessage, reportScoreError, clearScoreError } from "./validation.js?v=9a57946151f7";
+import { calculateScore } from "./scoring.js?v=a9d86285dc93";
+import { readScoreInput, isValidScore, scoreInputMessage, reportScoreError, clearScoreError } from "./validation.js?v=a9d86285dc93";
 
 
 

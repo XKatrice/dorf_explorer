@@ -67,7 +67,7 @@ export const scoreGroups = [
         ["longRiver", "Tiles in longest river"], ["wraparoundBonus", "Wraparound matches on the longest road and river", 2]
     ]],
     ["Unlocked scoring", [
-        ["temples", "Closed temples with matching edges", 6], ["springs", "Closed hot springs", 3],
+        ["temples", "Closed temples"], ["springs", "Closed hot springs", 3],
         ["springsTasks", "Wraparound task bonuses from hot springs", 3], ["bridges", "Bridges on the longest river", 5],
         ["gates", "Gates on the longest road", 5], ["hermit", "Empty edges at the hermit", 3],
         ["observatory", "Closed flag territories scored by the observatory", 3],

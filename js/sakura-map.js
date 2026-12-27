@@ -1,4 +1,4 @@
-import { boxes, nextRouteMoves, routes, sakuraMoveCost } from "./sakura-rules.js?v=9a57946151f7";
+import { boxes, nextRouteMoves, routes, sakuraMoveCost } from "./sakura-rules.js?v=a9d86285dc93";
 
 const svgNamespace = "http://www.w3.org/2000/svg";
 const locations = {

@@ -1,10 +1,10 @@
-import { isValidScore, readScoreInput } from "./validation.js?v=9a57946151f7";
-import { initialiseCardNavigation } from "./card-navigation.js?v=9a57946151f7";
-import { createSakuraMap } from "./sakura-map.js?v=9a57946151f7";
+import { isValidScore, readScoreInput } from "./validation.js?v=a9d86285dc93";
+import { initialiseCardNavigation } from "./card-navigation.js?v=a9d86285dc93";
+import { createSakuraMap } from "./sakura-map.js?v=a9d86285dc93";
 import {
     boxes, campaignProgress, cardAchievements, movementForScore, nextRouteMoves, routeAchievements,
     sakuraMoveCost, scorecardUnlocks, scoreGame, scoreGroups, scoreUnlocks
-} from "./sakura-rules.js?v=9a57946151f7";
+} from "./sakura-rules.js?v=a9d86285dc93";
 
 const storageKey = "dorfExplorerSakura";
 const form = document.getElementById("sakura-score-form");
@@ -196,6 +196,32 @@ function renderTask(task) {
     task.subtotal.textContent = `Subtotal: ${taskCount(task) * task.multiplier} points`;
 }
 
+const templeInputs = [];
+const templeTotal = element("output", "");
+function addTempleCard(grid, id, title) {
+    const card = createCard(grid, id, title, scoringIcons[id]);
+    const row = document.createElement("div");
+    row.className = "special-entry";
+    for (let i = 1; i <= 3; i++) {
+        const entry = document.createElement("div");
+        entry.className = "heart-entry";
+        const input = numberInput(i === 1 ? id : `temples-${i}`, 0, 1);
+        input.max = "6";
+        const label = document.createElement("label");
+        label.htmlFor = input.id;
+        const icon = document.createElement("img");
+        icon.className = "mini-icon";
+        icon.src = "assets/sakura_temple.png";
+        icon.alt = `Temple ${i}`;
+        label.append(icon);
+        entry.append(label, input);
+        row.append(entry);
+        templeInputs.push(input);
+    }
+    templeTotal.className = "special-calculation";
+    card.append(element("p", "Score 1 point per matching edge, up to 6 points per closed temple."), row, templeTotal);
+}
+
 for (const [name, groupFields] of scoreGroups) {
     const section = document.createElement("section");
     const heading = element("h3", name);
@@ -206,6 +232,7 @@ for (const [name, groupFields] of scoreGroups) {
     scoreSections.push(section);
     for (const [id, label, multiplier = 1] of groupFields) {
         if (taskStyles[id]) addTaskCard(grid, id, multiplier);
+        else if (id === "temples") addTempleCard(grid, id, label);
         else addField(createCard(grid, id, label, scoringIcons[id]), id, multiplier === 1 ? "Count" : `Count (×${multiplier})`, multiplier);
     }
 }
@@ -216,8 +243,105 @@ const blossomPoints = element("output", "");
 blossomPoints.className = "special-calculation";
 blossomCard.append(blossomPoints);
 
+const tracker = document.getElementById("blossom-tracker");
+const blossomInput = inputs.get("blossoms");
+const draftKey = storageKey + ":blossoms";
+const sources = ["Tea master", "Bird lover", "Koi expert", "Gourmet", "Merchant", "Pilgrim", "Other"];
+const counters = new Map();
+let draftGameId;
+const review = action("Review blossoms", () => {
+    tracker.open = true;
+    tracker.scrollIntoView({ block: "start" });
+});
+const reviewBox = element("div", "");
+reviewBox.id = "blossom-review";
+const reminder = element("p", "");
+reviewBox.append(reminder, review);
+document.getElementById("sakura-save").before(reviewBox);
+const activeSources = new Set();
+const showAll = action("Show all cards", () => {
+    showAll.hidden = true;
+    for (const counter of counters.values()) counter.parentElement.hidden = false;
+});
+tracker.querySelector("small").before(showAll);
+
+function blossomCounts() {
+    return Object.fromEntries([...counters].map(([name, counter]) => [name, Number(counter.value)]));
+}
+
+function syncBlossoms(persist = true) {
+    const counts = blossomCounts();
+    const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+    blossomInput.value = total || "";
+    blossomInput.min = total - counts.Other;
+    document.getElementById("blossom-count").value = total;
+    review.textContent = `Review ${total} blossoms`;
+    previewScore();
+    if (persist && !editingId) localStorage.setItem(draftKey, JSON.stringify({ draftGameId, counts }));
+}
+
+for (const name of sources) {
+    const row = document.createElement("div");
+    const counter = element("output", "0");
+    counters.set(name, counter);
+    const adjust = delta => {
+        const next = Number(counter.value) + delta;
+        if (!isValidScore(next) || !isValidScore(Number(document.getElementById("blossom-count").value) + delta)) return;
+        counter.value = next;
+        syncBlossoms();
+    };
+    const minus = action("−", () => adjust(-1));
+    const plus = action("+", () => adjust(1));
+    minus.setAttribute("aria-label", "Remove one blossom from " + name);
+    plus.setAttribute("aria-label", "Add one blossom for " + name);
+    row.append(element("strong", name), minus, counter, plus);
+    if (name !== "Other") {
+        const note = document.createElement("input");
+        const key = draftKey + ":" + name;
+        note.placeholder = "When do you collect?";
+        note.setAttribute("aria-label", name + " reminder");
+        note.value = localStorage.getItem(key) || "";
+        note.addEventListener("input", () => attempt(() => localStorage.setItem(key, note.value)));
+        row.append(note);
+    }
+    document.getElementById("blossom-sources").append(row);
+}
+
+function restoreBlossoms(game, campaign) {
+    draftGameId = campaign.games.at(-1)?.id ?? null;
+    let draft;
+    try {
+        draft = JSON.parse(localStorage.getItem(draftKey) || "null");
+    } catch {
+        // A damaged counter draft must not prevent loading the scorecard.
+    }
+    const counts = game ? game.blossomCounts : draft?.draftGameId === draftGameId ? draft.counts : null;
+    for (const [name, counter] of counters) {
+        counter.value = counts?.[name] ?? (name === "Other" ? game?.entries.blossoms || 0 : 0);
+    }
+    tracker.open = false;
+}
+
+// Direct scorecard entry adjusts the unassigned balance without losing card counts.
+blossomInput.addEventListener("input", () => attempt(() => {
+    const total = readScoreInput(blossomInput);
+    const assigned = sources.slice(0, -1).reduce((sum, name) => sum + Number(counters.get(name).value), 0);
+    if (total === null || total < assigned) return;
+    counters.get("Other").value = total - assigned;
+    syncBlossoms();
+}));
+
 function updateScorecardUnlocks(campaign, progress, game) {
     unlockedScores = scorecardUnlocks(progress.reached, campaign.achievements, game);
+    tracker.hidden = reviewBox.hidden = !unlockedScores.has("blossoms");
+    activeSources.clear();
+    for (const name of sources.slice(0, -1)) {
+        if (progress.reached.has(name) || campaign.achievements.includes(name)) activeSources.add(name);
+    }
+    showAll.hidden = !activeSources.size || activeSources.size === sources.length - 1;
+    for (const [name, counter] of counters) {
+        counter.parentElement.hidden = name !== "Other" && !showAll.hidden && !activeSources.has(name) && !Number(counter.value);
+    }
     scoreBlossoms = game ? Boolean(game.scoreBlossoms) : progress.reached.has("Cherry blossoms");
     for (const [id, card] of cards) {
         card.hidden = Object.hasOwn(scoreUnlocks, id) && !unlockedScores.has(id);
@@ -238,12 +362,17 @@ function readScorecard() {
         tasks[id] = cards.get(id).hidden ? [] : [...task.scores];
         entries[id] = cards.get(id).hidden ? 0 : taskCount(task);
     }
+    const templeScores = templeInputs.map(input => cards.get("temples").hidden ? 0 : readScoreInput(input));
+    entries.temples = templeScores.includes(null) ? null : templeScores.reduce((sum, score) => sum + score, 0);
     const total = scoreGame(entries, scoreBlossoms);
-    return { entries, tasks, total, scoreBlossoms, unlockedScores: [...unlockedScores] };
+    return { entries, tasks, templeScores, blossomCounts: tracker.hidden ? undefined : blossomCounts(), total, scoreBlossoms, unlockedScores: [...unlockedScores] };
 }
 
 function previewScore() {
+    const missing = [...activeSources].filter(name => !Number(counters.get(name).value));
+    reminder.textContent = missing.length ? "Check cards with no blossoms recorded yet — " + missing.join(", ") : "Have you collected every blossom?";
     const { entries, total } = readScorecard();
+    templeTotal.textContent = `Total: ${entries.temples ?? "—"}`;
     document.getElementById("sakura-total").textContent =
         Object.values(entries).every(value => value !== null) && isValidScore(total) ? total : "—";
     blossomPoints.hidden = !scoreBlossoms;
@@ -253,13 +382,20 @@ function previewScore() {
 function showScorecard(game, campaign, progress) {
     editingId = game?.id ?? null;
     for (const [id, input] of inputs) input.value = game?.entries[id] || "";
+    // Older games stored a count of temples worth six points each.
+    templeInputs.forEach((input, index) => {
+        const score = game?.templeScores?.[index] ?? (index < game?.entries.temples ? 6 : 0);
+        input.value = score || "";
+    });
     for (const [id, task] of taskEntries) {
         const savedTotal = game?.entries[id];
         task.scores = [...(game?.tasks?.[id] ?? (savedTotal > 0 ? [savedTotal] : []))];
         task.input.value = "";
         renderTask(task);
     }
+    restoreBlossoms(game, campaign);
     updateScorecardUnlocks(campaign, progress, game);
+    syncBlossoms(false);
     save.textContent = game ? "Save changes" : "Save game";
     cancel.hidden = !game;
     previewScore();
@@ -274,6 +410,9 @@ form.addEventListener("submit", event => {
         updateScorecardUnlocks(campaign, campaignProgress(campaign.games, campaign.moves), campaign.games[index]);
         previewScore();
         const score = readScorecard();
+        if (!tracker.hidden && blossomInput.validity.rangeUnderflow) {
+            throw new Error("Reduce blossoms on the tracker before lowering the total below the card counts.");
+        }
         if (Object.values(score.entries).some(value => value === null) || !isValidScore(score.total, 1)) {
             throw new Error("Enter whole numbers and a game total of at least one point.");
         }
